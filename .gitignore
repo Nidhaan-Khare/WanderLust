@@ -1,0 +1,7 @@
+.env
+node_modules/
+**/.DS_Store
+
+/routes/listing2.js
+/routes/review2.js
+uploads/
