@@ -36,24 +36,12 @@ app.use(methodOverride('_method'));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname,"/public")));
 app.use(cookieParser("secretcode"));// "secretcode" is a identifier (authenticator detector).
-app.use(session({ secret: "mysupersecretstring"}) );
+// app.use(session({ secret: "mysupersecretstring"}) );
 
 
 
 // const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
 const dbURL = process.env.Atlas_URL;
-
-const store = MongoStore.create({
-    mongoUrl: dbURL,
-    crypto: { // inscryption
-        secret: process.env.SECRET,
-    },
-    touchAfter: 24 * 3600, // seconds
-});
-
-store.on("error", () => {
-    console.log("ERROR IN MONGO SESSION STORE", err);
-});
 
 main()
      .then((res)=>{
@@ -67,6 +55,18 @@ async function main() {
     await mongoose.connect(dbURL); 
 };
 
+const store = MongoStore.create({
+    mongoUrl: dbURL,
+    crypto: { // inscryption
+        secret: process.env.SECRET,
+    },
+    touchAfter: 24 * 3600, // seconds
+});
+
+store.on("error", () => {
+    console.log("ERROR IN MONGO SESSION STORE", err);
+});
+
 let sessionOptions={
     store,
     secret: process.env.SECRET,
@@ -78,6 +78,8 @@ let sessionOptions={
         httpOnly: true, // security purpose
     },
 };
+
+app.use(session(sessionOptions));
 
 // app.get("/",(req,res)=>{
 //     console.dir(req.cookies); // not possible to directly parse cookie from "req" so it shows undefined for that to happen we use cookie-parser -> npm.
